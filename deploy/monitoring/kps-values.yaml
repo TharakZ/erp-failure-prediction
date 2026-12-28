@@ -1,0 +1,33 @@
+# kube-prometheus-stack: Prometheus + Grafana + node-exporter + kube-state-metrics
+alertmanager:
+  enabled: false
+prometheus:
+  service: { type: NodePort, nodePort: 30090 }
+  prometheusSpec:
+    retention: 30d
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    resources:
+      requests: { memory: 400Mi }
+      limits: { memory: 1200Mi }
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+grafana:
+  adminPassword: admin
+  service: { type: NodePort, nodePort: 30300 }
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki-gateway.monitoring.svc.cluster.local
+      access: proxy
+    - name: ERP Predictions
+      type: prometheus
+      url: http://kps-kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+      access: proxy
+# kind's control-plane components are not reachable for scraping; switch off their noisy alerts
+kubeEtcd: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }

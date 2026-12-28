@@ -1,0 +1,98 @@
+[14:35:51] Plan: ['F5', 'F6', 'F3', 'F2', 'F1', 'F7', 'F4', 'F8', 'F4', 'F2', 'F1', 'F7', 'F3', 'F6', 'F5', 'F8']
+[14:35:51] === 20261227T143551_F5: normal load for 15.0 min
+[14:50:51] 20261227T143551_F5: injecting F5
+[14:50:51] 20261227T143551_F5: params {'mb_per_step': 45}
+[15:02:59] 20261227T143551_F5: FAILURE (pod_restart_or_replaced) after 11.9 min
+[15:04:59] 20261227T143551_F5: recovering
+[15:09:59] 20261227T143551_F5: done (failed)
+[15:09:59] === 20261227T150959_F6: normal load for 15.0 min
+[15:24:59] 20261227T150959_F6: injecting F6
+[15:25:00] 20261227T150959_F6: params {'start_ms': 30, 'add_ms_per_3min': 20}
+[15:45:12] 20261227T150959_F6: recovering
+[15:50:12] 20261227T150959_F6: done (no failure)
+[15:50:12] === 20261227T155012_F3: normal load for 15.0 min
+[16:05:12] 20261227T155012_F3: injecting F3
+[16:05:12] 20261227T155012_F3: params {'per_step': 3, 'limit': 110}
+[16:25:24] 20261227T155012_F3: recovering
+[16:30:24] 20261227T155012_F3: done (no failure)
+[16:30:24] === 20261227T163024_F2: normal load for 15.0 min
+[16:45:24] 20261227T163024_F2: injecting F2
+[16:45:25] 20261227T163024_F2: params {'workers': 3, 'start_load': 50}
+[17:05:40] 20261227T163024_F2: recovering
+[17:10:40] 20261227T163024_F2: done (no failure)
+[17:10:40] === 20261227T171040_F1: normal load for 15.0 min
+[17:25:40] 20261227T171040_F1: injecting F1
+[17:25:40] 20261227T171040_F1: params {'size_mb': 1500, 'ramp_min': 20}
+[17:41:55] 20261227T171040_F1: FAILURE (pod_restart_or_replaced) after 16.0 min
+[17:43:56] 20261227T171040_F1: recovering
+[17:48:56] 20261227T171040_F1: done (failed)
+[17:48:56] === 20261227T174856_F7: normal load for 15.0 min
+[18:03:56] 20261227T174856_F7: injecting F7
+[18:03:56] 20261227T174856_F7: params {'delay_s': 265}
+[18:08:44] 20261227T174856_F7: FAILURE (pod_restart_or_replaced) after 4.5 min
+[18:10:44] 20261227T174856_F7: recovering
+[18:15:44] 20261227T174856_F7: done (failed)
+[18:15:44] === 20261227T181544_F4: normal load for 15.0 min
+[18:30:44] 20261227T181544_F4: injecting F4
+[18:30:44] 20261227T181544_F4: params {'table': 'stock_move', 'growth_s_per_min': 3}
+[18:39:16] 20261227T181544_F4: FAILURE (health_check_failed) after 8.2 min
+[18:41:16] 20261227T181544_F4: recovering
+[18:46:31] 20261227T181544_F4: done (failed)
+[18:46:31] === 20261227T184631_F8: normal load for 15.0 min
+[19:01:31] 20261227T184631_F8: injecting F8
+[19:01:31] 20261227T184631_F8: params {'users': 26, 'spawn_rate': 0.05}
+[19:12:30] 20261227T184631_F8: FAILURE (health_check_failed) after 10.7 min
+[19:14:31] 20261227T184631_F8: recovering
+[19:19:32] 20261227T184631_F8: done (failed)
+[19:19:32] === 20261227T191932_F4: normal load for 15.0 min
+[19:34:32] 20261227T191932_F4: injecting F4
+[19:34:33] 20261227T191932_F4: params {'table': 'sale_order', 'growth_s_per_min': 3}
+[19:40:13] 20261227T191932_F4: FAILURE (health_check_failed) after 5.3 min
+[19:42:13] 20261227T191932_F4: recovering
+[19:47:16] 20261227T191932_F4: done (failed)
+[19:47:16] === 20261227T194716_F2: normal load for 15.0 min
+[20:02:16] 20261227T194716_F2: injecting F2
+[20:02:16] 20261227T194716_F2: params {'workers': 4, 'start_load': 50}
+[20:22:24] 20261227T194716_F2: recovering
+[20:27:24] 20261227T194716_F2: done (no failure)
+[20:27:24] === 20261227T202724_F1: normal load for 15.0 min
+[20:42:24] 20261227T202724_F1: injecting F1
+[20:42:24] 20261227T202724_F1: params {'size_mb': 1700, 'ramp_min': 9}
+[20:48:44] 20261227T202724_F1: FAILURE (pod_restart_or_replaced) after 6.1 min
+[20:50:44] 20261227T202724_F1: recovering
+[20:55:44] 20261227T202724_F1: done (failed)
+[20:55:44] === 20261227T205544_F7: normal load for 15.0 min
+[21:10:44] 20261227T205544_F7: injecting F7
+[21:10:44] 20261227T205544_F7: params {'delay_s': 552}
+[21:20:22] 20261227T205544_F7: FAILURE (pod_restart_or_replaced) after 9.4 min
+[21:22:22] 20261227T205544_F7: recovering
+[21:27:22] 20261227T205544_F7: done (failed)
+[21:27:22] === 20261227T212722_F3: normal load for 15.0 min
+[21:42:22] 20261227T212722_F3: injecting F3
+[21:42:22] 20261227T212722_F3: params {'per_step': 4, 'limit': 110}
+[22:02:36] 20261227T212722_F3: recovering
+[22:07:36] 20261227T212722_F3: done (no failure)
+[22:07:36] === 20261227T220736_F6: normal load for 15.0 min
+[22:22:36] 20261227T220736_F6: injecting F6
+[22:22:37] 20261227T220736_F6: params {'start_ms': 20, 'add_ms_per_3min': 50}
+[22:42:50] 20261227T220736_F6: recovering
+[22:47:51] 20261227T220736_F6: done (no failure)
+[22:47:51] === 20261227T224751_F5: normal load for 15.0 min
+[23:02:51] 20261227T224751_F5: injecting F5
+[23:02:51] 20261227T224751_F5: params {'mb_per_step': 30}
+[23:21:22] 20261227T224751_F5: FAILURE (pod_restart_or_replaced) after 18.3 min
+[23:23:22] 20261227T224751_F5: recovering
+[23:28:23] 20261227T224751_F5: done (failed)
+[23:28:23] === 20261227T232823_F8: normal load for 15.0 min
+[23:43:23] 20261227T232823_F8: injecting F8
+[23:43:23] 20261227T232823_F8: params {'users': 20, 'spawn_rate': 0.05}
+[00:01:15] 20261227T232823_F8: FAILURE (health_check_failed) after 17.5 min
+[00:03:15] 20261227T232823_F8: recovering
+[00:08:18] 20261227T232823_F8: done (failed)
+[00:08:18] Plan: ['NONE', 'NONE']
+[00:08:18] === 20261228T000818_NONE: normal load for 15.0 min
+[00:23:18] 20261228T000818_NONE: recovering
+[00:28:19] 20261228T000818_NONE: done (no failure)
+[00:28:19] === 20261228T002819_NONE: normal load for 15.0 min
+[00:43:19] 20261228T002819_NONE: recovering
+[00:48:19] 20261228T002819_NONE: done (no failure)

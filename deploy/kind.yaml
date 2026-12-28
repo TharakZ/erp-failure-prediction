@@ -1,0 +1,11 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: erp
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 30069, hostPort: 8069 }   # Odoo
+      - { containerPort: 30300, hostPort: 3000 }   # Grafana
+      - { containerPort: 30090, hostPort: 9090 }   # Prometheus
+      - { containerPort: 30100, hostPort: 3100 }   # Loki (gateway)
+      - { containerPort: 30432, hostPort: 15432 }  # PostgreSQL (fault scripts)

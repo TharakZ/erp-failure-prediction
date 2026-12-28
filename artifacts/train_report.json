@@ -1,0 +1,52 @@
+{
+ "trained_at": "2026-12-28T04:25:11.546598+00:00",
+ "data": "data/erp_fail.parquet",
+ "synthetic": false,
+ "erp": "odoo",
+ "runs": 18,
+ "split_sizes": {
+  "train": 9,
+  "val": 4,
+  "test": 5
+ },
+ "fusion": {
+  "w_clf": 0.2,
+  "w_anom": 0.6,
+  "w_fore": 0.2,
+  "threshold": 0.6,
+  "consecutive": 3
+ },
+ "validation": {
+  "failed_runs": 1,
+  "detected": 1,
+  "missed": 0,
+  "false_alarms": 1,
+  "precision": 0.5,
+  "recall": 1.0,
+  "f1": 0.6666666666666666,
+  "false_alarms_per_day": 30.0,
+  "lead_median": 0.21666666666666667,
+  "lead_mean": 0.21666666666666667,
+  "lead_min": 0.21666666666666667,
+  "lead_max": 0.21666666666666667
+ },
+ "top_features": {
+  "db_longest_tx_seconds__max15": 0.8129,
+  "node_mem_used_ratio__std60": 0.1871,
+  "node_mem_used_ratio__mean15": 0.0,
+  "node_mem_used_ratio__slope5": 0.0,
+  "node_mem_used_ratio__std5": 0.0,
+  "node_mem_used_ratio__max5": 0.0,
+  "node_mem_used_ratio__mean5": 0.0,
+  "node_mem_used_ratio__now": 0.0,
+  "node_mem_used_ratio__max15": 0.0,
+  "node_cpu_busy__std60": 0.0,
+  "node_cpu_busy__max60": 0.0,
+  "node_cpu_busy__mean60": 0.0,
+  "node_cpu_busy__slope15": 0.0,
+  "node_cpu_busy__std15": 0.0,
+  "node_cpu_busy__max15": 0.0
+ },
+ "best_iteration": 1,
+ "seconds": 33.1
+}

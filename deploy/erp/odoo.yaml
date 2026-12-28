@@ -1,0 +1,48 @@
+# Odoo 19 Community. The memory and disk limits make faults F1 (memory leak) and F5 (disk fill)
+# end in a real, observable failure (OOMKilled / eviction) instead of slowing the laptop down.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: odoo, namespace: erp }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: odoo } }
+  template:
+    metadata: { labels: { app: odoo } }
+    spec:
+      containers:
+        - name: odoo
+          image: odoo:19.0
+          args:
+            - --workers=2
+            - --max-cron-threads=1
+            - --limit-memory-soft=629145600
+            - --limit-memory-hard=805306368
+            - --limit-time-cpu=60
+            - --limit-time-real=120
+            - --db_maxconn=32
+            - --proxy-mode
+          env:
+            - { name: HOST, value: postgres }
+            - { name: USER, value: odoo }
+            - { name: PASSWORD, value: odoo }
+          ports: [{ containerPort: 8069 }]
+          resources:
+            requests: { cpu: 500m, memory: 768Mi, ephemeral-storage: 500Mi }
+            limits: { cpu: "1", memory: 1536Mi, ephemeral-storage: 2Gi }
+          readinessProbe:
+            httpGet: { path: /web/health, port: 8069 }
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts: [{ name: filestore, mountPath: /var/lib/odoo }]
+      volumes:
+        - name: filestore
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: odoo, namespace: erp, labels: { app: odoo } }
+spec:
+  type: NodePort
+  selector: { app: odoo }
+  ports: [{ port: 8069, targetPort: 8069, nodePort: 30069 }]

@@ -1,0 +1,59 @@
+# EXAMPLE ERP connector profile: IFS Cloud (Kubernetes middle tier + Oracle database).
+#
+# A template for showing that the framework is ERP-agnostic. It is NOT tested.
+# Replace each query with the ones your existing Grafana health-report scripts use
+# (Grafana → panel → Edit shows the PromQL). Keep the same signal names so the
+# models and dashboard work unchanged; signals you cannot map can be deleted.
+#
+# Only READ from a live environment, with written permission. Never inject faults there.
+
+erp: ifs-cloud
+display_name: IFS Cloud (read-only case study)
+prometheus_url: http://localhost:9090
+loki_url: http://localhost:3100
+runbooks: runbooks/ifs-cloud
+
+signals:
+  app_cpu_cores:
+    source: prometheus
+    component: application
+    unit: CPU cores
+    query: sum(rate(container_cpu_usage_seconds_total{namespace="<ifs-namespace>"}[2m]))
+  app_mem_ratio:
+    source: prometheus
+    component: application
+    unit: fraction of memory limit
+    query: >-
+      sum(container_memory_working_set_bytes{namespace="<ifs-namespace>"})
+      / sum(kube_pod_container_resource_limits{namespace="<ifs-namespace>",resource="memory"})
+  app_restarts:
+    source: prometheus
+    component: application
+    unit: restarts (cumulative)
+    query: sum(kube_pod_container_status_restarts_total{namespace="<ifs-namespace>"})
+  db_conn_ratio:
+    source: prometheus
+    component: database
+    unit: fraction of sessions limit
+    # oracledb_exporter example; adjust to your exporter's metric names
+    query: sum(oracledb_sessions_value) / max(oracledb_resource_limit_value{resource_name="sessions"})
+  db_tablespace_ratio:
+    source: prometheus
+    component: database
+    unit: fraction of tablespace
+    query: max(oracledb_tablespace_used_percent) / 100
+  node_cpu_busy:
+    source: prometheus
+    component: infrastructure
+    unit: fraction of node CPU
+    query: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m]))
+
+capacity:
+  app_mem_ratio: {limit: 0.95, label: Middle-tier memory}
+  db_conn_ratio: {limit: 0.95, label: Oracle sessions}
+  db_tablespace_ratio: {limit: 0.95, label: Oracle tablespace}
+
+baseline_rules:
+  - {signal: app_mem_ratio, op: ">", value: 0.90, for_minutes: 2}
+  - {signal: db_conn_ratio, op: ">", value: 0.80, for_minutes: 2}
+  - {signal: db_tablespace_ratio, op: ">", value: 0.90, for_minutes: 2}

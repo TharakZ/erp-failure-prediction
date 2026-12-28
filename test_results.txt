@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/jay/erp-failure-prediction/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/jay/erp-failure-prediction
+configfile: pytest.ini
+testpaths: tests
+plugins: locust-2.48.0, anyio-4.16.0
+collecting ... collected 18 items
+
+tests/test_framework.py::test_profile_loads_and_has_capacity_signals PASSED [  5%]
+tests/test_framework.py::test_ifs_example_profile_parses PASSED          [ 11%]
+tests/test_framework.py::test_label_run_marks_horizon_after_fault_only PASSED [ 16%]
+tests/test_framework.py::test_label_run_without_failure_has_no_positives PASSED [ 22%]
+tests/test_framework.py::test_slope_feature_recovers_linear_trend PASSED [ 27%]
+tests/test_framework.py::test_features_restart_after_gap PASSED          [ 33%]
+tests/test_framework.py::test_forecaster_time_to_limit PASSED            [ 38%]
+tests/test_framework.py::test_alert_needs_consecutive_minutes_and_has_hysteresis PASSED [ 44%]
+tests/test_framework.py::test_fusion_weights PASSED                      [ 50%]
+tests/test_framework.py::test_event_metrics_detection_lead_and_false_alarm PASSED [ 55%]
+tests/test_framework.py::test_baseline_rules PASSED                      [ 61%]
+tests/test_framework.py::test_validator_accepts_faithful_explanation PASSED [ 66%]
+tests/test_framework.py::test_validator_rejects_invented_numbers_and_signals PASSED [ 72%]
+tests/test_framework.py::test_template_explanation_is_valid PASSED       [ 77%]
+tests/test_framework.py::test_explainer_accepts_good_llm_answer PASSED   [ 83%]
+tests/test_framework.py::test_explainer_retries_then_succeeds PASSED     [ 88%]
+tests/test_framework.py::test_explainer_falls_back_to_template PASSED    [ 94%]
+tests/test_framework.py::test_end_to_end_training_on_synthetic PASSED    [100%]
+
+=============================== warnings summary ===============================
+tests/test_framework.py: 1482 warnings
+  /home/jay/erp-failure-prediction/.venv/lib/python3.12/site-packages/pandas/core/indexes/datetimelike.py:1029: Pandas4Warning: DatetimeIndex.values returning an ndarray that drops timezone information is deprecated. In a future version, this will return the underlying DatetimeArray instead. Use 'DatetimeIndex.tz_convert(None).to_numpy()' to get a NumPy array of UTC values, or 'DatetimeIndex.array' to get the ExtensionArray.
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#whatsnew-310-deprecations-values for more details.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 18 passed, 1482 warnings in 21.36s ======================

@@ -1,0 +1,181 @@
+# ERP connector profile: Odoo 19 on Kubernetes (namespace "erp") with PostgreSQL.
+#
+# The framework is ERP-agnostic: everything ERP-specific lives in a profile like this one.
+# To connect another ERP, copy this file, change the queries, and point ERP_PROFILE at it.
+#
+# Every signal has:
+#   source:    prometheus | loki
+#   query:     PromQL, or a LogQL *metric* query returning one number per minute
+#   component: application | database | infrastructure  (used for the traffic lights)
+#   unit:      shown to the LLM and on the dashboard
+#   fill:      value used when the query returns nothing (null = leave missing)
+#
+# CHECK EVERY QUERY in Prometheus (http://localhost:9090/graph) and Grafana Explore (Loki)
+# once the stack is up: metric and label names differ slightly between exporter versions.
+
+erp: odoo
+display_name: Odoo 19 Community
+prometheus_url: http://localhost:9090
+loki_url: http://localhost:3100
+runbooks: runbooks/odoo
+
+signals:
+  # ---------------------------------------------------------------- application tier
+  app_cpu_cores:
+    source: prometheus
+    component: application
+    unit: CPU cores
+    query: sum(rate(container_cpu_usage_seconds_total{namespace="erp",container="odoo"}[2m]))
+  app_mem_ratio:
+    source: prometheus
+    component: application
+    unit: fraction of memory limit
+    query: >-
+      sum(container_memory_working_set_bytes{namespace="erp",container="odoo"})
+      / sum(kube_pod_container_resource_limits{namespace="erp",container="odoo",resource="memory"})
+  app_disk_ratio:
+    source: prometheus
+    component: application
+    unit: fraction of disk limit
+    query: >-
+      sum(container_fs_usage_bytes{namespace="erp",container="odoo"})
+      / sum(kube_pod_container_resource_limits{namespace="erp",container="odoo",resource="ephemeral_storage"})
+  app_restarts:
+    source: prometheus
+    component: application
+    unit: restarts (cumulative)
+    query: sum(kube_pod_container_status_restarts_total{namespace="erp",container="odoo"})
+  app_probe_seconds:
+    source: prometheus
+    component: application
+    unit: seconds
+    query: max(probe_duration_seconds)
+  app_probe_success:
+    source: prometheus
+    component: application
+    unit: 1 = healthy
+    query: min(probe_success)
+
+  # Request metrics parsed from Odoo's werkzeug access log lines, which end in
+  #   "POST /web/dataset/call_kw HTTP/1.1" 200 - <sql queries> <sql seconds> <other seconds>
+  app_requests:
+    source: loki
+    component: application
+    unit: requests per minute
+    fill: 0
+    query: sum(count_over_time({namespace="erp",container="odoo"} |= "HTTP/1." [1m]))
+  app_5xx:
+    source: loki
+    component: application
+    unit: errors per minute
+    fill: 0
+    query: sum(count_over_time({namespace="erp",container="odoo"} |~ "HTTP/1\\.[01]\" 5[0-9][0-9]" [1m]))
+  app_p95_seconds:
+    source: loki
+    component: application
+    unit: seconds
+    query: >-
+      max(quantile_over_time(0.95, {namespace="erp",container="odoo"} |= "HTTP/1."
+      | regexp "\" [0-9]{3} - [0-9]+ [0-9.]+ (?P<rtime>[0-9.]+)" | unwrap rtime [1m]))
+
+  # ---------------------------------------------------------------- database tier
+  db_conn_ratio:
+    source: prometheus
+    component: database
+    unit: fraction of max_connections
+    query: sum(pg_stat_activity_count) / max(pg_settings_max_connections)
+  db_idle_in_tx:
+    source: prometheus
+    component: database
+    unit: sessions
+    fill: 0
+    query: sum(pg_stat_activity_count{state="idle in transaction"})
+  db_locks:
+    source: prometheus
+    component: database
+    unit: locks
+    fill: 0
+    query: sum(pg_locks_count)
+  db_longest_tx_seconds:
+    source: prometheus
+    component: database
+    unit: seconds
+    fill: 0
+    query: max(pg_stat_activity_max_tx_duration)
+  db_deadlocks_rate:
+    source: prometheus
+    component: database
+    unit: deadlocks per second
+    fill: 0
+    query: sum(rate(pg_stat_database_deadlocks[5m]))
+
+  # ---------------------------------------------------------------- infrastructure
+  node_cpu_busy:
+    source: prometheus
+    component: infrastructure
+    unit: fraction of node CPU
+    query: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m]))
+  node_mem_used_ratio:
+    source: prometheus
+    component: infrastructure
+    unit: fraction of node memory
+    query: 1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes)
+
+  # ---------------------------------------------------------------- logs
+  log_errors:
+    source: loki
+    component: application
+    unit: lines per minute
+    fill: 0
+    query: sum(count_over_time({namespace="erp",container="odoo"} |~ " (ERROR|CRITICAL) " [1m]))
+  log_warnings:
+    source: loki
+    component: application
+    unit: lines per minute
+    fill: 0
+    query: sum(count_over_time({namespace="erp",container="odoo"} |= " WARNING " [1m]))
+  log_db_errors:
+    source: loki
+    component: database
+    unit: lines per minute
+    fill: 0
+    query: >-
+      sum(count_over_time({namespace="erp",container="odoo"}
+      |~ "OperationalError|too many clients|deadlock detected|could not serialize|lock timeout" [1m]))
+  log_memory_errors:
+    source: loki
+    component: application
+    unit: lines per minute
+    fill: 0
+    query: >-
+      sum(count_over_time({namespace="erp",container="odoo"}
+      |~ "MemoryError|virtual memory limit|memory limit|killed" [1m]))
+  log_timeouts:
+    source: loki
+    component: application
+    unit: lines per minute
+    fill: 0
+    query: sum(count_over_time({namespace="erp",container="odoo"} |~ "(?i)timeout|time limit" [1m]))
+
+# Raw ERROR/WARNING lines, grouped into templates with Drain3 (feature: log_templates).
+log_lines:
+  query: '{namespace="erp",container="odoo"} |~ " (ERROR|CRITICAL|WARNING) "'
+  component: application
+
+# Resources that can run out. The forecaster projects each one and reports the minutes
+# until it reaches `limit`.
+capacity:
+  app_mem_ratio: {limit: 0.95, label: Odoo memory}
+  app_disk_ratio: {limit: 0.95, label: Odoo disk}
+  db_conn_ratio: {limit: 0.95, label: Database connections}
+
+# Baseline B0: static threshold alerts, as a typical monitoring set-up would use.
+# An alert fires when any rule holds for `for_minutes` consecutive minutes.
+baseline_rules:
+  - {signal: app_mem_ratio, op: ">", value: 0.90, for_minutes: 2}
+  - {signal: app_disk_ratio, op: ">", value: 0.90, for_minutes: 2}
+  - {signal: db_conn_ratio, op: ">", value: 0.80, for_minutes: 2}
+  - {signal: app_cpu_cores, op: ">", value: 0.95, for_minutes: 5}
+  - {signal: app_p95_seconds, op: ">", value: 5.0, for_minutes: 2}
+  - {signal: db_longest_tx_seconds, op: ">", value: 30, for_minutes: 2}
+  - {signal: app_probe_success, op: "<", value: 1, for_minutes: 1}

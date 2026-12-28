@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERP Failure Prediction</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="dot" id="pulse"></span>
+      <div>
+        <h1>ERP Failure Prediction</h1>
+        <p class="sub" id="erp-name">connecting…</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge" id="mode-badge">–</span>
+      <span class="badge quiet" id="llm-badge">LLM –</span>
+      <span class="badge quiet" id="clock">–</span>
+    </div>
+  </header>
+  <div class="banner" id="synthetic-banner" hidden>
+    Synthetic test data — this screen shows the software working, not research results.
+  </div>
+  <div class="banner warn" id="error-banner" hidden></div>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="overview" class="active">Overview</button>
+    <button data-view="timeline">Risk timeline</button>
+    <button data-view="forecasts">Forecasts</button>
+    <button data-view="incidents">Incidents</button>
+    <button data-view="model">Model</button>
+  </nav>
+
+  <main>
+    <!-- ---------------------------------------------------------- overview -->
+    <section class="view active" id="view-overview">
+      <div class="grid hero">
+        <div class="card risk-card" id="risk-card">
+          <div class="label">Failure risk (next 30 min)</div>
+          <div class="risk-value" id="risk-value">–</div>
+          <div class="meter"><div class="meter-fill" id="risk-fill"></div><div class="meter-th" id="risk-th"></div></div>
+          <div class="risk-state" id="risk-state">–</div>
+          <div class="mini-stats">
+            <div><span id="p-value">–</span><small>classifier P</small></div>
+            <div><span id="a-value">–</span><small>anomaly</small></div>
+            <div><span id="tte-value">–</span><small id="tte-label">to exhaustion</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Components</div>
+          <div class="components" id="components"></div>
+          <div class="label" style="margin-top:18px">What is driving the risk</div>
+          <table class="drivers" id="drivers"><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="card explanation" id="explanation-card">
+        <div class="row-between">
+          <div class="label">Explanation</div>
+          <button class="btn" id="explain-btn">Explain now</button>
+        </div>
+        <div id="explanation"><p class="muted">No alert yet. Explanations appear when an alert starts, or press “Explain now”.</p></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- timeline -->
+    <section class="view" id="view-timeline">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="label">Risk over the last minutes processed</div>
+            <p class="muted small">Dashed line: alert threshold. Markers: <span class="mk fault">fault injected</span>
+              <span class="mk alert">alert</span> <span class="mk failure">failure</span></p>
+          </div>
+          <select id="tl-points">
+            <option value="120">2 h</option><option value="240" selected>4 h</option>
+            <option value="720">12 h</option><option value="1440">24 h</option>
+          </select>
+        </div>
+        <div class="chart tall"><canvas id="timeline-chart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- forecasts -->
+    <section class="view" id="view-forecasts">
+      <p class="muted">Capacity signals with their 60-minute forecast (Holt's linear trend). Shaded band: normal range.</p>
+      <div class="grid three" id="forecast-grid"></div>
+    </section>
+
+    <!-- ---------------------------------------------------------- incidents -->
+    <section class="view" id="view-incidents">
+      <div class="grid incidents-layout">
+        <div class="card list-card"><div class="label">Alerts</div><ul class="incident-list" id="incident-list"></ul></div>
+        <div class="card" id="incident-detail"><p class="muted">Select an alert.</p></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- model -->
+    <section class="view" id="view-model">
+      <div class="grid two">
+        <div class="card" id="model-card"></div>
+        <div class="card"><div class="label">Most important features</div><div class="chart"><canvas id="importance-chart"></canvas></div></div>
+      </div>
+      <div class="card" id="eval-card"></div>
+    </section>
+  </main>
+  <footer>Middleware: Prometheus + Loki → features → forecaster · Isolation Forest · LightGBM → fused risk → local LLM explanation</footer>
+  <script src="app.js"></script>
+</body>
+</html>

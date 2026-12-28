@@ -1,0 +1,94 @@
+{
+ "h1": {
+  "b": 1,
+  "c": 0,
+  "p": 0.5
+ },
+ "h2": {
+  "W": 3.0,
+  "p": 0.25
+ },
+ "h3": {
+  "ap_full": 0.2708333333333333,
+  "ap_metrics": 0.2708333333333333,
+  "diff": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "p": 1.0
+ },
+ "systems": [
+  {
+   "System": "Proposed (fused)",
+   "Precision": "1.00",
+   "Recall": "0.67",
+   "F1": "0.80",
+   "Detected": "2/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "9.7"
+  },
+  {
+   "System": "B0 threshold rules",
+   "Precision": "1.00",
+   "Recall": "0.33",
+   "F1": "0.50",
+   "Detected": "1/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "0.9"
+  },
+  {
+   "System": "B1 anomaly detector only",
+   "Precision": "1.00",
+   "Recall": "0.67",
+   "F1": "0.80",
+   "Detected": "2/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "10.7"
+  },
+  {
+   "System": "B2 classifier only",
+   "Precision": "0.00",
+   "Recall": "0.00",
+   "F1": "0.00",
+   "Detected": "0/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "\u2013"
+  },
+  {
+   "System": "Ablation: no forecaster",
+   "Precision": "1.00",
+   "Recall": "0.67",
+   "F1": "0.80",
+   "Detected": "2/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "9.7"
+  },
+  {
+   "System": "Ablation: no anomaly detector",
+   "Precision": "1.00",
+   "Recall": "0.33",
+   "F1": "0.50",
+   "Detected": "1/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "9.9"
+  },
+  {
+   "System": "Ablation: no log features",
+   "Precision": "1.00",
+   "Recall": "0.67",
+   "F1": "0.80",
+   "Detected": "2/3",
+   "False alarms": 0,
+   "False alarms/day": "0.0",
+   "Median lead (min)": "6.2"
+  }
+ ],
+ "synthetic": false
+}
